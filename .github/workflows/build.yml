@@ -1,4 +1,50 @@
-https://download.altera.com/akdlm/software/acdsinst/20.1std.1/720/ib_installers/ModelSimSetup-20.1.1.720-windows.exe
+# https://download.altera.com/akdlm/software/acdsinst/20.1std.1/720/ib_installers/ModelSimSetup-20.1.1.720-windows.exe
 
 
---mode unattended --unattendedmodeui none --modelsim_edition modelsim_ase --accept_eula 1 --installdir %cd%
+# --mode unattended --unattendedmodeui none --modelsim_edition modelsim_ase --accept_eula 1 --installdir %cd%
+
+
+name: portable-release-actions-workflow
+on:
+  push:
+    # Sequence of patterns matched against refs/tags
+    tags:
+      - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
+      - 'c*' # Push events to matching v*, i.e. v1.0, v20.15.10
+      
+jobs:
+  build:
+    name: Create Release
+    runs-on: windows-latest
+    env:
+      targetZip: modelsim-intel-portable-${{ github.ref_name }}.zip
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: installer
+        shell: cmd
+        run: |
+          curl https://downloads.intel.com/akdlm/software/acdsinst/18.1std/625/ib_installers/ModelSimSetup-18.1.0.625-windows.exe -L -O
+
+      - shell: cmd
+        run: .\unattended-installation.cmd
+        
+      - shell: cmd
+        run: dir
+        
+      - shell: cmd
+        run: xcopy /H /Y /C "ModelSim.exe.Portable.cmd" "modelsim_ase"
+          
+      - name: Archive Release
+        uses: thedoctor0/zip-release@master
+        with:
+          type: 'zip'
+          directory: "modelsim_ase"
+          filename: "${{ env.targetZip }}"
+          
+      - name: Release prebuilt
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: "modelsim_ase/${{ env.targetZip }}"
+          allowUpdates: true
+          token: ${{ secrets.GITHUB_TOKEN }}
