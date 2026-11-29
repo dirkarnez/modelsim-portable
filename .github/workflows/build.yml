@@ -1,9 +1,3 @@
-# https://download.altera.com/akdlm/software/acdsinst/20.1std.1/720/ib_installers/ModelSimSetup-20.1.1.720-windows.exe
-
-
-# --mode unattended --unattendedmodeui none --modelsim_edition modelsim_ase --accept_eula 1 --installdir %cd%
-
-
 name: portable-release-actions-workflow
 on:
   push:
@@ -17,18 +11,18 @@ jobs:
     name: Create Release
     runs-on: windows-latest
     env:
-      targetZip: modelsim-intel-portable-${{ github.ref_name }}.zip
+      targetZip: modelsim-portable-${{ github.ref_name }}.zip
     steps:
       - uses: actions/checkout@v4
       
       - name: installer
         shell: cmd
         run: |
-          curl https://downloads.intel.com/akdlm/software/acdsinst/18.1std/625/ib_installers/ModelSimSetup-18.1.0.625-windows.exe -L -O
+          curl https://download.altera.com/akdlm/software/acdsinst/20.1std.1/720/ib_installers/ModelSimSetup-20.1.1.720-windows.exe -L -O
 
       - shell: cmd
         run: .\unattended-installation.cmd
-        
+      
       - shell: cmd
         run: dir
         
